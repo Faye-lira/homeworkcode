@@ -1,0 +1,9 @@
+venv/
+.env
+__pycache__/
+*.pyc
+.vscode/
+index.ts
+package.json
+tsconfig.json
+node_modules/
