@@ -33,3 +33,6 @@ SEARCH_STRATEGY=hybrid
 5.运行 TUI 程序：
 
 python3 main.py
+
+运行结果截图：
+<img width="959" height="1020" alt="3b2677218587c99745c2dbf6cc72bd34" src="https://github.com/user-attachments/assets/5565f697-dd93-4ff2-a0e5-7c6760418931" />
