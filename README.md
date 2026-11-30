@@ -1,38 +1,60 @@
-# DSH Web-Chat Agent (基于多引擎融合与网页抓取的TUI Agent)
+# 🎀 DSH Web-Chat Agent (基于 LangChain 的多引擎融合与记忆型 TUI Agent)
 
-本项目为实验四作业：实现一个支持命令行聊天交互（TUI）的最小形态 Agent。项目着重实现了 `web-search` (多后端融合) 与 `web-fetch` (网页正文抓取) 工具，并接入了 DeepSeek 大模型。
+> 一个拥有**复古像素马赛克界面**的极客终端助手，支持多引擎联网搜索、网页抓取，并具备**跨会话的长期记忆**能力。
 
 ## ✨ 核心特性
-1. **TUI 交互界面**：使用 `rich` 库实现流式状态渲染，清晰展示工具调用过程（搜索/抓取）与最终回答。
-2. **Web-Search 多后端融合**：自定义 `WebSearchHub` 调度器，支持 DeepSeek 官方搜索 API 与 DuckDuckGo 免费搜索。默认采用 Hybrid 策略，对两路结果进行 URL 去重合并。
-3. **Web-Fetch 网页解析**：集成 `BeautifulSoup` 提取网页正文，并进行清洗截断，防止撑爆上下文。
-4. **意图自动路由**：Agent 自动识别用户输入，包含链接时触发 Fetch，包含关键词时触发 Search。
-5. **API 反代支持**：支持通过配置 `.env` 中的 `DEEPSEEK_BASE_URL` 来使用 agent2api 等代理服务。
 
-## 🛠️ 快速启动
-1. 克隆仓库并进入目录：
-   ```bash
-   git clone <你的仓库地址>
-   cd my-project
-2.创建并激活虚拟环境：
+- 🎨 **复古像素 TUI 界面**：基于 `Rich` 库纯手写，采用色块渲染出马赛克风格，提供粉嫩平滑的终端交互体验。
+- 🔍 **多后端搜索融合**：手写 `hybrid_web_search` 工具，同时并发请求 `DeepSeek 官方 API` 与 `DuckDuckGo`，并对结果进行去重与合并，提高信息召回率。
+- 🌐 **网页正文抓取**：内置 `web_fetch` 工具，基于 `BeautifulSoup` 实现网页文本提取与清洗。
+- 🧠 **长期记忆功能**：通过本地 `agent_memory.json` 存储机制，Agent 能够跨会话记住用户的身份、偏好与要求，真正做到“越用越懂你”。
+- 🤖 **意图自动路由**：基于 `LangChain AgentExecutor`，大模型自动判断当前问题是否需要调用工具、调用哪个工具。
+
+## 🛠️ 技术栈
+
+- **Agent 框架**：LangChain (v0.3.x 稳定版)
+- **大语言模型**：DeepSeek (完美兼容 OpenAI 接口，支持 API 反代)
+- **终端渲染**：Rich
+- **网页解析**：BeautifulSoup4
+- **搜索引擎**：DDGS / DeepSeek Search API
+
+## 📁 项目结构
+
+```text
+homeworkcode/
+├── main.py                     # 程序入口
+├── requirements.txt            # 项目依赖
+├── presets/web-chat/           # dsh preset 机制对照配置
+├── src/
+│   ├── agent/
+│   │   └── loop.py             # Agent 核心驱动与 Prompt 注入
+│   ├── tui/
+│   │   └── app.py              # 粉色像素风 TUI 界面
+│   └── web_search/
+│       └── tools.py            # 搜索、抓取、记忆工具集
+└── web_app.py                  # (可选) 基于 Streamlit 的网页版前端
+🚀 快速启动
+克隆项目并进入目录
+
+bash
+git clone https://github.com/Faye-lira/homeworkcode.git
+cd homeworkcode
+创建并激活虚拟环境
 
 bash
 python3 -m venv venv
-source venv/bin/activate
-3.安装依赖：
+source venv/bin/activate  # Windows 系统请使用 .\venv\Scripts\activate
+安装依赖
 
 bash
 pip install -r requirements.txt
-4.配置环境变量：
-复制 .env.example 为 .env，填入你的 API Key。
+配置环境变量
+将 .env.example 复制为 .env，并填入你的真实 API Key：
 
 env
-DEEPSEEK_API_KEY=sk-xxxxxx
-DEEPSEEK_BASE_URL=https://api.deepseek.com
-SEARCH_STRATEGY=hybrid
-5.运行 TUI 程序：
+DEEPSEEK_API_KEY=sk-your_api_key_here
+DEEPSEEK_BASE_URL=https://api.deepseek.com/v1
+启动 Agent
 
-python3 main.py
-
-运行结果截图：
-<img width="959" height="1020" alt="3b2677218587c99745c2dbf6cc72bd34" src="https://github.com/user-attachments/assets/5565f697-dd93-4ff2-a0e5-7c6760418931" />
+bash
+python main.py
