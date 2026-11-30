@@ -1,5 +1,7 @@
 import os
 import json
+import io
+import contextlib
 import httpx
 from bs4 import BeautifulSoup
 from ddgs import DDGS
@@ -81,3 +83,17 @@ def web_fetch(url: str) -> str:
     except Exception as e:
         print(f"   └── 抓取失败: {str(e)}")
         return f"抓取网页失败: {str(e)}"
+
+@tool
+def run_python_code(code: str) -> str:
+    """当遇到复杂的数学计算、数据处理、或需要验证逻辑时，使用此工具在本地运行 Python 代码。"""
+    print(f"\n💻 [工具触发] 正在执行本地 Python 代码...")
+    output = io.StringIO()
+    try:
+        # 在上下文中执行代码，并捕获 print 输出
+        with contextlib.redirect_stdout(output):
+            exec(code, {"__builtins__": __builtins__})
+        result = output.getvalue().strip()
+        return result if result else "代码执行成功，但无输出内容。"
+    except Exception as e:
+        return f"代码执行报错: {str(e)}"

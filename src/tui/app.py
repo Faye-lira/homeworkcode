@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 
 # 确保能找到 src 模块
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -11,6 +12,7 @@ from rich.text import Text
 from rich.align import Align
 import rich.box
 from src.agent.loop import AgentLoop
+from src.web_search.tools import MEMORY_FILE
 
 console = Console()
 
@@ -20,7 +22,6 @@ PINK_LIGHT = "#FFB6C1"   # 浅粉色
 
 def get_mosaic_kitty() -> Text:
     """绘制马赛克色块像素画（参考拼豆图纸）"""
-    # G:深棕, h:浅棕, P:浅粉, F:亮粉, M:暗红
     pattern = [
         "....GGGG..GGGG....",
         "...GGhhGGGGhhGG...",
@@ -34,11 +35,7 @@ def get_mosaic_kitty() -> Text:
         "....GGGGGGGGGG....",
     ]
     color_map = {
-        'G': '#4E342E', # 深棕
-        'h': '#795548', # 中棕
-        'P': '#F8BBD0', # 浅粉
-        'F': '#F06292', # 亮粉
-        'M': '#B71C1C', # 暗红
+        'G': '#4E342E', 'h': '#795548', 'P': '#F8BBD0', 'F': '#F06292', 'M': '#B71C1C',
     }
     text = Text()
     for row in pattern:
@@ -54,21 +51,16 @@ def get_mosaic_kitty() -> Text:
 def get_welcome_panel() -> Panel:
     """构建启动面板"""
     banner = Text()
-    
     banner.append(get_mosaic_kitty())
     banner.append("\n")
-
     banner.append("✨ 欢迎使用我的 Agent ✨\n", style="bold white")
     banner.append("──────────────────────────\n", style="dim")
-    
     banner.append("🤖 驱动模型: ", style="dim")
     banner.append("DeepSeek-V4-Pro\n", style="bold #00CED1") 
-    
     banner.append("🛠️ 核心能力: ", style="dim")
-    banner.append("多引擎融合搜索 & 网页抓取\n", style="white")
-    
+    banner.append("多引擎融合搜索 & 网页抓取 & 代码执行\n", style="white")
     banner.append("💡 操作提示: ", style="dim")
-    banner.append("随时输入 /exit 优雅退出\n", style="bold red")
+    banner.append("输入 /help 查看指令，输入 /exit 退出\n", style="bold red")
     
     return Panel(
         Align.center(banner),
@@ -80,10 +72,7 @@ def get_welcome_panel() -> Panel:
     )
 
 def main():
-    # 清屏
     os.system('cls' if os.name == 'nt' else 'clear')
-    
-    # 打印启动框
     console.print(get_welcome_panel())
     
     try:
@@ -94,8 +83,6 @@ def main():
 
     while True:
         try:
-            # 💡 优化点：使用 console.print 打印提示符，再用原生的 input() 接收输入
-            # 这样终端本地的行编辑功能会接管退格，再也不会卡顿吞字了
             console.print("\n[bold #FF69B4]小主 > [/bold #FF69B4]", end="")
             user_input = input().strip()
             
@@ -104,13 +91,39 @@ def main():
             
         if not user_input:
             continue
-            
+
+        # 🚀 创新点：拦截内置快捷指令
         if user_input == "/exit":
-            # 优雅退出提示框
             bye_text = Text("\n🎀 拜拜啦，期待下次再见！ ( ˘ ³˘)♥ \n", style=f"bold {PINK_MAIN}", justify="center")
             bye_panel = Panel(bye_text, border_style=PINK_LIGHT, box=rich.box.ROUNDED, padding=(1, 4))
             console.print("\n", bye_panel, "\n")
             break
+            
+        elif user_input == "/help":
+            help_text = Text("\n✨ 小主，这是我的超能力清单：\n", style=f"bold {PINK_MAIN}")
+            help_text.append("  1. 🔍 联网搜索 (多引擎融合)\n", style="white")
+            help_text.append("  2. 🌐 网页抓取 (获取网页正文)\n", style="white")
+            help_text.append("  3. 🧠 长期记忆 (跨会话记住你的喜好)\n", style="white")
+            help_text.append("  4. 💻 代码执行 (帮你在服务器上跑 Python)\n", style="white")
+            console.print(Panel(help_text, border_style=PINK_LIGHT, box=rich.box.ROUNDED))
+            continue
+            
+        elif user_input == "/memory":
+            if os.path.exists(MEMORY_FILE):
+                try:
+                    with open(MEMORY_FILE, "r", encoding="utf-8") as f:
+                        mem = json.load(f)
+                    console.print(Panel(f"🧠 当前脑海中的记忆：\n{json.dumps(mem, ensure_ascii=False, indent=2)}", title="记忆库", border_style=PINK_LIGHT))
+                except:
+                    console.print("[dim]读取记忆库失败。[/dim]")
+            else:
+                console.print("[dim]记忆库目前是空的。[/dim]")
+            continue
+            
+        elif user_input == "/clear":
+            os.system('cls' if os.name == 'nt' else 'clear')
+            console.print(get_welcome_panel())
+            continue
 
         # 工具执行状态（思考与爬取）
         tool_status = Text()

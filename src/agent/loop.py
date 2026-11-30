@@ -3,7 +3,8 @@ import json
 from langchain_openai import ChatOpenAI
 from langchain.agents import AgentExecutor, create_tool_calling_agent
 from langchain_core.prompts import ChatPromptTemplate
-from src.web_search.tools import hybrid_web_search, web_fetch, remember_preference, MEMORY_FILE
+# 确保导入了新增的 run_python_code
+from src.web_search.tools import hybrid_web_search, web_fetch, remember_preference, run_python_code, MEMORY_FILE
 
 class AgentLoop:
     def __init__(self):
@@ -17,7 +18,8 @@ class AgentLoop:
             temperature=0.3
         )
         
-        self.tools = [hybrid_web_search, web_fetch, remember_preference]
+        # 将 run_python_code 加入到工具箱
+        self.tools = [hybrid_web_search, web_fetch, remember_preference, run_python_code]
         
         # 1. 启动时：读取本地长期记忆文件
         memory_text = ""
@@ -32,8 +34,9 @@ class AgentLoop:
                 
         # 2. 将记忆注入到系统 Prompt 中
         system_prompt = (
-            "你是一个强大的极客助手。你可以使用工具来搜索、抓取网页。\n"
-            "当用户告诉你他的个人偏好、称呼或习惯时，请务必调用 `remember_preference` 工具将其保存。\n\n"
+            "你是一个强大的极客助手。你可以使用工具来搜索、抓取网页、执行 Python 代码。\n"
+            "当用户告诉你他的个人偏好、称呼或习惯时，请务必调用 `remember_preference` 工具将其保存。\n"
+            "遇到数学计算或数据处理问题时，请调用 `run_python_code` 来获取精确结果。\n\n"
         )
         if memory_text:
             system_prompt += f"【⚠️ 核心：以下是关于该用户的长期记忆，请在回答时严格遵守并利用这些信息】：\n{memory_text}\n"
