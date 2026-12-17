@@ -56,7 +56,7 @@ def get_welcome_panel() -> Panel:
     banner.append("✨ 欢迎使用我的 Agent ✨\n", style="bold white")
     banner.append("──────────────────────────\n", style="dim")
     banner.append("🤖 驱动模型: ", style="dim")
-    banner.append("DeepSeek-V4-Pro\n", style="bold #00CED1") 
+    banner.append("DeepSeek-V4-Flash\n", style="bold #00CED1") 
     banner.append("🛠️ 核心能力: ", style="dim")
     banner.append("多引擎融合搜索 & 网页抓取 & 代码执行\n", style="white")
     banner.append("💡 操作提示: ", style="dim")
